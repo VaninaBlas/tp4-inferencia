@@ -1,0 +1,150 @@
+---
+title: "TP4-borrador"
+subtitle: "Grupo 26 - Vanina Condorpocco, Matías Delorenzini, Bruno Gutierrez Estrin"
+output: beamer_presentation
+date: "3/11/2026"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+## 1 - Validación visual de los datos históricos
+
+Disponemos de datos históricos del “play-delay” con la versión anterior (unos 3498 en este caso)
+
+La media de los datos históricos de "play-delay" es $$42,17073\simeq42,17$$
+
+La varianza muestral de los datos históricos de "play-delay" es $$54.34312\simeq7.371779^2 \simeq 7,37^2$$
+
+## 1 - Validación visual de los datos históricos
+```{r}
+datos_historicos = read.csv("datos_historicos.csv")$play.delay
+datos_nueva_version = read.csv("datos_nueva_version.csv")$play.delay
+
+hist(datos_historicos, freq=FALSE, main="Histograma de datos históricos",xlab="play-delay",ylab="densidad")
+curve(dnorm(x, mean(datos_historicos), sd(datos_historicos)), add=TRUE)
+```
+
+## 1 - Validación visual de los datos históricos
+
+A ojo, los datos parecerían distribuirse de acuerdo a una distribución normal.
+Verificaremos esto con el Test Shapiro Wilk en el item 7.
+Hasta entonces, asumiremos normalidad.
+
+## 2 - Grupo de prueba (nueva versión)
+Consideraremos que tenemos suficientes datos de la versión anterior (datos históricos)
+como para pensar que tenemos a toda la población.
+Esta simplificación nos permitirá asumir que la media y la varianza del play-delay 
+son iguales a la media y la varianza calculadas a partir de los datos históricos en el ítem anterior.
+
+
+Definimos
+$$\mu_0 = media \ del \ play-delay \ de \ la \ versión \ anterior$$
+$$\sigma_0^2 = varianza \ del \ play-delay \ de \ la \ versión \ anterior$$
+Llamaremos $$\ X_1, . . . , X_{200} $$
+al play-delay de los nuevos 200 usuarios evaluados (a los que se les mostró la nueva versión)
+
+## 2 - Grupo de prueba (nueva versión)
+
+Asumiremos
+$$X_1,...,X_{200} \sim \mathcal{N}(\mu, \sigma_0^2) \ \ \ i.i.d.$$
+donde
+$$\mu = media \ del \ play-delay \ de \ la \ nueva \ versión.$$
+
+Usando los datos de los 200 nuevos usuarios,la esperanza del play-delay de la actualización es estimada en 
+$$\hat{\mu}= 42.9895\simeq42,99$$
+
+## 3 - Construcción del test de hipótesis
+
+Para la construcción de un test de hipótesis, definimos:
+
+-Hipótesis Nula: la media del play-delay de la nueva versión es igual a la media del play delay con la versión histórica
+$$H_0: \mu = 42,17$$
+-Hipótesis alternativa: la media del play-delay de la nueva versión es mayor a la media del play-delay histórica 
+$$H_1: \mu > 42,17 $$
+
+## 3 - Construcción del test de hipótesis
+
+Para este test se propone utilizar como estadístico al promedio estandarizado de X:
+$$T = \frac{\overline{X_{200}} - \mu_0}{\sqrt{\sigma_0^2/n}} = \frac{\overline{X_{200}} - 42,17}{\sqrt{7,37^2/200}} $$
+Bajo Hipótesis Nula, sabemos que
+$$T\sim \mathcal{N}(0,1)$$
+
+## 3 - Construcción del test de hipótesis
+
+A su vez, queremos una región de rechazo
+$$\mathcal{R}= \{ T > q \} \ con \ q \ / \ P(EI) = \alpha = 0,05$$
+Así,
+$$P(Rechazar \ H_0 | \ H_0 \ es \ Verdadero)= P(T>q \ | \ \mu=42,17) $$
+$$= P(Z>q)= \alpha = 0,05$$
+Como Z es una normal con media cero y varianza uno, por simetría de la normal:
+$$\mathcal{R}= \{ T > z_{\alpha} \} = \{ T > z_{0,05} \} = \{ T > 1,645 \}$$
+
+## 4 - Toma de Decisiones
+
+Basándose en las nuevas observaciones, se percibe que
+$$T_{obs}=1,570741\simeq1,57 \Longrightarrow T_{obs}\notin \mathcal{R_{0,05}}$$
+Luego, no se tiene evidencia significativa a nivel 5% para rechazar que la media
+del play-delay de la nueva versión sea igual que la histórica. 
+Así, no se manda a revisar el código.
+
+## 4 - Toma de Decisiones
+
+Nuevo escenario: sea $$\alpha'=0,01 \Longrightarrow P(EI)=\alpha'$$
+Necesitamos definir una región de rechazo de la forma
+$$\mathcal{R_{\alpha'}}= \{ T > q \} \ con \ q \ / \ P(T>q \ | \ \mu=42,17)$$
+$$=P(Z>q)= \alpha' = 0,01$$
+Así, como Z es una normal con media cero y varianza uno, por simetría de la normal:
+$$\mathcal{R_{0,01}}= \{ T > z_{\alpha'} \} = \{ T > z_{0,01} \} = \{ T > 2,33 \}$$
+La región es más pequeña que la anterior.
+
+## 4 - Toma de Decisiones
+Analizamos dos escenarios de acuerdo a la relación entre un alfa prima y un alfa cualesquiera.
+
+$$- \  \alpha' < \alpha:$$
+la región de rechazo se reduce porque se necesita un valor de T más grande para rechazar Hipótesis Nula. Luego, se daría menos seguido el envío a revisión del código
+
+$$- \  \alpha' > \alpha:$$
+la región de rechazo se amplía porque se necesita un valor de T más pequeño para rechazar Hipótesis Nula. Luego, se daría más seguido el envío a revisión del código.
+
+## 4 - Toma de decisiones
+
+Al evaluar qué decisión tomar para los siguientes valores, se vio que:
+$$-\alpha = 0.01 \Longrightarrow No \ rechazo \ H_0$$
+$$-\alpha = 0.02 \Longrightarrow No \ rechazo \ H_0$$
+$$-\alpha = 0.03 \Longrightarrow No \ rechazo \ H_0$$
+$$-\alpha = 0.04 \Longrightarrow No \ rechazo \ H_0$$
+$$-\alpha = 0.05 \Longrightarrow No \ rechazo \ H_0$$
+$$-\alpha = 0.06 \Longrightarrow Rechazo \ H_0$$
+$$-\alpha = 0.07 \Longrightarrow Rechazo \ H_0$$
+$$-\alpha = 0.08 \Longrightarrow Rechazo \ H_0$$
+$$-\alpha = 0.09 \Longrightarrow Rechazo \ H_0$$
+$$-\alpha = 0.10 \Longrightarrow Rechazo \ H_0$$
+
+## 4 - Toma de decisiones
+
+A dos decimales, el valor más grande para el que no rechazo Hipótesis Nula es 0,05. 
+El valor más chico para el que rechazo Hipótesis Nula es 0,06. 
+Refinaremos la búsqueda para un tercer decimal.
+$$-\alpha = 0.051 \Longrightarrow No \ rechazo \ H_0$$
+$$-\alpha = 0.052 \Longrightarrow No \ rechazo \ H_0$$
+$$-\alpha = 0.053 \Longrightarrow No \ rechazo \ H_0$$
+$$-\alpha = 0.054 \Longrightarrow No \ rechazo \ H_0$$
+$$-\alpha = 0.055 \Longrightarrow No \ rechazo \ H_0$$
+$$-\alpha = 0.056 \Longrightarrow No \ rechazo \ H_0$$
+$$-\alpha = 0.057 \Longrightarrow No \ rechazo \ H_0$$
+$$-\alpha = 0.058 \Longrightarrow No \ rechazo \ H_0$$
+$$-\alpha = 0.059 \Longrightarrow Rechazo \ H_0$$
+$$-\alpha = 0.060 \Longrightarrow Rechazo \ H_0$$
+
+## 4 - Toma de Decisiones
+
+Así, el valor más grande tomando tres decimales para el cual no se 
+rechaza la hipótesis nula con los datos observados es 0,058.El valor más grande
+a tres decimales para el cual se rechaza la hipótesis nula es 0,059.
+De esta forma, consideraremos 0,058 como un buen estimador del p-valor.
+Retomaremos esta discusión en el ítem 6.
+
+## 5 - Significancia y Error Tipo I
+
+
